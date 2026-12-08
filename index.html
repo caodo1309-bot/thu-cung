@@ -10,11 +10,12 @@
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ac);z-index:20}
-.hd{position:relative;background:var(--ac);color:var(--acx);padding:16px 66px 30px 18px;border-radius:0 0 30px 30px;font-weight:800;font-size:1.35rem}
-#t6{position:absolute;right:14px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid var(--acx);background:rgba(255,255,255,.25);font-size:1.3rem;cursor:pointer;padding:0}
+.hd{position:relative;background:var(--ac);color:var(--acx);padding:8px 56px 8px 14px;border-radius:0 0 18px 18px;font-weight:800;font-size:1rem;line-height:1.25}
+#t6{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:2px solid var(--acx);background:rgba(255,255,255,.25);font-size:1.1rem;cursor:pointer;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}#t6 img,.avbig img{width:100%;height:100%;object-fit:cover;display:block}
+.avbig{width:96px;height:96px;border-radius:50%;border:3px solid var(--ac);background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.8rem;margin:0 auto 10px}
 .chatl{max-height:300px;overflow-y:auto;margin-bottom:8px}.msgb{background:var(--bg);border-radius:14px;padding:6px 10px;margin:6px 36px 6px 0}.msgb.me{margin:6px 0 6px 36px;background:var(--ac);color:var(--acx)}.msgb small{color:var(--mut)}.msgb.me small{color:inherit;opacity:.85}.msgb .del{padding:0 8px;font-size:.72rem;margin-top:2px}
-.hd small{display:block;font-weight:400;font-size:.85rem;opacity:.92}
-main{max-width:720px;margin:-16px auto 0;padding:0 14px}
+.hd small{display:block;font-weight:400;font-size:.72rem;opacity:.92}
+main{max-width:720px;margin:12px auto 0;padding:0 14px}
 .card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid var(--bd)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;min-height:var(--navh);background:var(--card);border-top:1px solid var(--bd);display:flex;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 .nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 0}
@@ -36,6 +37,10 @@ main{max-width:720px;margin:-16px auto 0;padding:0 14px}
 .tile .em,.dt2 .em{font-size:2.1rem;display:block;line-height:1.2}.tile b{display:block}.tile small,.dt2 small{display:block;color:var(--mut);font-size:.78rem}
 .dt2{display:flex;align-items:center;gap:12px;margin:10px 0}.dt2 b{font-size:1.15rem}
 @media (max-width:760px){#cw{left:8px;right:8px;width:auto;height:min(60vh,460px);bottom:calc(var(--navh) + 34px + env(safe-area-inset-bottom,0px))}body.cwo{padding-bottom:calc(var(--navh) + 62vh)}body.cwm{padding-bottom:calc(var(--navh) + 90px)}}
+.cert{border:2px dashed var(--ac);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}.cert h4{margin:0 0 8px;text-align:center;letter-spacing:.06em;color:var(--ac)}
+.cert>div:not(.cmt){display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted var(--bd);font-size:.9rem}.cert>div>span:first-child{color:var(--mut)}.cert>div>span:last-child{text-align:right}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;padding:4px 0;border-bottom:1px solid var(--bd)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mini input{flex:1 1 100px;margin-top:0;padding:8px 10px;font-size:.88rem}.mini small{flex:1 0 100%;color:var(--mut)}
 .drop{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:3px solid var(--ac);border-radius:26px;background:var(--bg);text-align:center;color:var(--mut);cursor:pointer;padding:12px}
 .drop input{display:none}
 .prev{margin-top:10px;text-align:center}.prev img,.prev video{max-width:100%;max-height:260px;border-radius:16px}
@@ -67,6 +72,8 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}ul{margin:4px 0
 <main>
 
 <section id="p1">
+ <div class="tabs"><button id="s1" class="on">📷 Nhận diện ảnh/video</button><button id="s2">🔎 Tra cứu theo tên</button></div>
+ <div id="sub1">
  <div class="card">
   <label class="drop"><input id="file" type="file" accept="image/*,video/*"><span id="dropt">Chạm để chụp hoặc chọn ảnh/video</span></label>
   <div class="prev" id="prev"></div>
@@ -74,15 +81,17 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}ul{margin:4px 0
   <button class="go" id="go1" disabled>Nhận diện và xác minh</button>
  </div>
  <div id="out1"></div>
-</section>
-
-<section id="p2" hidden>
+</div>
+ <div id="sub2" hidden>
  <div class="card">
   <input id="q" type="text" placeholder="Ví dụ: tê tê, cá heo Irrawaddy, rắn hổ mang...">
   <button class="go" id="go2">Tra cứu</button>
  </div>
  <div id="out2"></div>
+</div>
 </section>
+
+
 
 <section id="p3" hidden>
  <div class="tabs"><button id="m0" class="on">Tất cả</button><button id="m1">Vật nuôi</button><button id="m2">Hoang dã</button></div>
@@ -92,7 +101,6 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}ul{margin:4px 0
  </div>
  <div class="card"><div id="chips"></div></div>
  <div id="out3"></div>
- <div id="chat3"></div>
 </section>
 
 <section id="p4" hidden>
@@ -129,47 +137,70 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}ul{margin:4px 0
  </div>
  <p class="msg" id="bmsg"></p>
  <div id="plist"></div>
- <div id="chat5"></div>
 </section>
 <section id="p6" hidden>
  <div class="card">
-  <p class="grp">Tài khoản của tôi</p>
+  <p class="grp">Ảnh đại diện</p>
+  <div class="avbig" id="m_av">👤</div>
+  <div class="acts" style="justify-content:center"><label class="del" for="m_file" style="cursor:pointer">📷 Đổi ảnh</label><input id="m_file" type="file" accept="image/*" hidden><button class="del" id="m_avdel" type="button">Xóa ảnh</button></div>
+  <p class="grp">Biểu tượng thay thế khi chưa có ảnh</p>
+  <div id="m_em"></div>
   <p class="msg" id="acc">Đang kiểm tra đăng nhập...</p>
-  <input id="m_nick" type="text" maxlength="30" placeholder="Biệt danh hiển thị">
-  <div id="m_em" style="margin-top:8px"></div>
-  <input id="m_area" type="text" maxlength="60" placeholder="Khu vực (quận/huyện, tỉnh/thành)">
-  <textarea id="m_bio" rows="2" maxlength="200" placeholder="Giới thiệu ngắn về bạn và kinh nghiệm nuôi thú"></textarea>
-  <button class="go" id="m_save">Lưu hồ sơ</button>
-  <div class="cmt" style="margin-top:8px">Hồ sơ (biệt danh, biểu tượng, khu vực, giới thiệu) hiển thị với người dùng khác trong bảng tin và trò chuyện.</div>
  </div>
  <div class="card">
-  <p class="grp">Thú nuôi của tôi</p>
-  <div id="petl"></div>
-  <input id="p_n" type="text" maxlength="40" placeholder="Tên (ví dụ: Mướp)">
-  <input id="p_s" type="text" maxlength="60" placeholder="Loài và giống (ví dụ: mèo Anh lông ngắn)">
-  <input id="p_b" type="text" maxlength="40" placeholder="Ngày sinh hoặc tuổi">
-  <input id="p_w" type="text" maxlength="10" placeholder="Cân nặng (kg)">
-  <p class="grp">Ngày tiêm phòng tiếp theo</p>
-  <input id="p_v" type="date">
-  <textarea id="p_h" rows="2" maxlength="300" placeholder="Ghi chú sức khỏe, thuốc, dị ứng..."></textarea>
-  <button class="go" id="p_add">Thêm thú nuôi</button>
-  <div class="note">Hồ sơ thú nuôi được lưu ở khu vực riêng của tài khoản bạn, người khác không xem được. Chỉ thông tin bạn tự đưa vào tin đăng mới hiển thị công khai.</div>
+  <p class="grp">Hồ sơ công khai</p>
+  <input id="m_nick" type="text" maxlength="30" placeholder="Biệt danh hiển thị">
+  <input id="m_area" type="text" maxlength="60" placeholder="Khu vực (quận/huyện, tỉnh/thành)">
+  <textarea id="m_bio" rows="2" maxlength="200" placeholder="Giới thiệu ngắn về bạn và kinh nghiệm nuôi thú"></textarea>
+  <button class="go" id="m_save">Lưu hồ sơ công khai</button>
+  <div class="cmt" style="margin-top:8px">Ảnh đại diện, biệt danh, khu vực và giới thiệu hiển thị với người dùng khác trong bảng tin và trò chuyện.</div>
+ </div>
+ <div class="card">
+  <p class="grp">Thông tin cá nhân</p>
+  <input id="m_fn" type="text" maxlength="60" placeholder="Họ và tên">
+  <select id="m_gd"><option value="">Giới tính</option><option>Nam</option><option>Nữ</option><option>Khác</option></select>
+  <p class="grp">Ngày sinh</p><input id="m_bd" type="date">
+  <input id="m_ph" type="tel" maxlength="20" placeholder="Số điện thoại" style="width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit;margin-top:8px">
+  <input id="m_ml" type="text" maxlength="80" placeholder="Email liên hệ">
+  <input id="m_ad" type="text" maxlength="120" placeholder="Địa chỉ (quận/huyện, tỉnh/thành)">
+  <button class="go" id="m_psave">Lưu thông tin cá nhân</button>
+  <p class="msg" id="pacc"></p>
+  <div class="note">Thông tin cá nhân được lưu ở khu vực riêng của tài khoản bạn và không hiển thị với người dùng khác trong ứng dụng. Không nhập số căn cước, thẻ ngân hàng hay mật khẩu. Muốn người khác liên hệ, hãy điền riêng vào ô "Cách liên hệ" khi đăng tin.</div>
  </div>
 </section>
+<section id="p7" hidden>
+ <div class="card">
+  <p class="msg" id="pmsg"></p>
+  <button class="go" id="pnew" style="margin-top:0">＋ Thêm thú nuôi</button>
+  <div id="pform" hidden>
+   <p class="grp" id="pft">Hồ sơ mới</p>
+   <select id="p_t"></select>
+   <input id="p_n" type="text" maxlength="40" placeholder="Tên (ví dụ: Mướp)">
+   <input id="p_s" type="text" maxlength="60" placeholder="Giống hoặc loài (ví dụ: Anh lông ngắn)">
+   <select id="p_g"><option value="">Giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
+   <p class="grp">Ngày sinh</p><input id="p_b" type="date">
+   <input id="p_o" type="text" maxlength="80" placeholder="Nơi sinh hoặc nguồn gốc (nhà nuôi, trại giống, nhặt được...)">
+   <input id="p_m" type="text" maxlength="80" placeholder="Màu sắc, dấu hiệu nhận dạng">
+   <input id="p_e" type="text" maxlength="100">
+   <input id="p_w" type="text" maxlength="10" placeholder="Cân nặng (kg)">
+   <label class="chk"><input id="p_ne" type="checkbox"><span>Đã triệt sản</span></label>
+   <textarea id="p_h" rows="2" maxlength="300" placeholder="Ghi chú sức khỏe chung, dị ứng, thuốc đang dùng..."></textarea>
+   <button class="go" id="p_save">Lưu hồ sơ</button>
+   <button class="del" id="p_cancel" style="margin-top:8px">Hủy</button>
+  </div>
+ </div>
+ <div id="petl"></div>
+ <div class="note">Hồ sơ thú nuôi được lưu ở khu vực riêng của tài khoản bạn, người khác không xem được. Chỉ thông tin bạn tự đưa vào tin đăng mới hiển thị công khai. Giấy khai sinh trong ứng dụng là hồ sơ tự lập, không phải giấy tờ pháp lý.</div>
+</section>
 </main>
-<div id="cw" hidden>
- <div id="cwh"><span id="cwt">Trò chuyện</span><span><button id="cwm" title="Thu nhỏ">–</button><button id="cwx" title="Đóng">✕</button></span></div>
- <div id="cwb"><select id="cws"></select><div id="cwl" class="chatl"></div><div id="cwi"><input id="cwin" type="text" maxlength="300" placeholder="Aa"><button id="cwsend" title="Gửi">➤</button></div><div class="cmt">Tin nhắn hiển thị cho mọi người xem trang. Không chia sẻ thông tin nhạy cảm.</div></div>
-</div>
-<button id="cwfab" title="Trò chuyện">💬</button>
-<nav class="nav"><button id="t2"><i>🔎</i>Tra cứu</button><button id="t3"><i>📚</i>Danh mục</button><button id="t1" class="on"><i>📷</i>Nhận diện</button><button id="t4"><i>📍</i>Gần tôi</button><button id="t5"><i>🤝</i>Cộng đồng</button></nav>
+<nav class="nav"><button id="t3"><i>📚</i>Danh mục</button><button id="t4"><i>📍</i>Gần tôi</button><button id="t1" class="on"><i>📷</i>Khám phá</button><button id="t5"><i>🤝</i>Cộng đồng</button><button id="t7"><i>🐾</i>Thú nuôi</button></nav>
 
 <script>
 var $=function(i){return document.getElementById(i)};
 var media=null,kind=null;
 
-function tab(n){[1,2,3,4,5,6].forEach(function(i){$('p'+i).hidden=n!==i;$('t'+i).className=n===i?'on':''})}
-[1,2,3,4,5,6].forEach(function(i){$('t'+i).onclick=function(){tab(i)}});
+function tab(n){[1,3,4,5,6,7].forEach(function(i){$('p'+i).hidden=n!==i;$('t'+i).className=n===i?'on':''})}
+[1,3,4,5,6,7].forEach(function(i){$('t'+i).onclick=function(){tab(i)}});
 
 $('file').onchange=function(e){
   var f=e.target.files[0];if(!f)return;
@@ -326,7 +357,7 @@ var libSel='',lookName='';
 var EMO={'Chó':'🐕','Mèo':'🐈','Gà':'🐓','Heo':'🐖','Bò':'🐄','Thỏ':'🐇','Cá cảnh':'🐠','Vẹt':'🦜','Rắn':'🐍','Rùa':'🐢','Hổ và báo':'🐅','Voi':'🐘','Gấu':'🐻','Linh trưởng':'🐒','Cá heo và cá voi':'🐬','Chim hoang dã':'🦅'};
 function nz(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
 function buildLib(){
- var box=$('chips');box.textContent='';if(window.onLib)setTimeout(window.onLib,0);
+ var box=$('chips');box.textContent='';
  var q=nz($('q3').value.trim());
  function vis(g){return flt==='all'||g.t===flt}
  if(!cur){
@@ -409,7 +440,6 @@ function setKind(k){
  var box=$('ktabs');box.textContent='';
  KIND.forEach(function(x){var b=el('button',x[1]);b.className=x[0]===k?'on':'';b.onclick=function(){setKind(x[0])};box.appendChild(b);if(x[0]===k)$('khint').textContent=x[2]});
  $('f_okw').style.display=(k==='tang'||k==='nhan')?'flex':'none';$('f_lost').style.display=(k==='lac'||k==='nhat')?'block':'none';
- chatMount('chat5','kind-'+k,KIND.filter(function(x){return x[0]===k})[0][1]);
  renderBoard();
 }
 function repCount(id){return bd.reps.filter(function(r){return r.pid===id}).length}
@@ -506,113 +536,160 @@ async function getNames(ids){
  try{var ps=(await bd.u.profiles(need))||{};need.forEach(function(i){bd.nm[i]=(ps[i]&&ps[i].name)||''})}catch(e){}
 }
 function dname(uid){var q=bd.prof[uid]||{};return (q.emoji?q.emoji+' ':'')+(q.nick||bd.nm[uid]||'Thành viên')}
-var cw={room:null,title:'',open:false,min:false,un:null,msgs:[],last:0,unread:false};
-function roomList(){var r=[['chung','💬 Trò chuyện chung']];LIB.forEach(function(g,i){r.push(['loai-'+i,(g.t==='nuoi'?'🐾 ':'🌿 ')+g.n])});KIND.forEach(function(k){r.push(['kind-'+k[0],'🤝 '+k[1]])});return r}
-function chatMount(boxId,room,title){
- var box=$(boxId);box.textContent='';
- if(!room){delete chatArgs[boxId];return}
- chatArgs[boxId]=[room,title];
- var card=el('div',null,'card'),b=el('button','💬 Mở cửa sổ trò chuyện: '+title,'go');
- b.style.marginTop='0';b.onclick=function(){openChat(room,title)};
- card.appendChild(b);box.appendChild(card);
-}
-function winState(){
- $('cw').hidden=!cw.open;$('cw').className=cw.min?'min':'';
- $('cwfab').style.display=cw.open?'none':'flex';document.body.classList.toggle('cwo',cw.open&&!cw.min);document.body.classList.toggle('cwm',cw.open&&cw.min);
- $('cwt').textContent=(cw.min&&cw.unread?'● ':'')+(cw.title||'Trò chuyện');
-}
-function openChat(room,title){
- room=room||cw.room||'chung';
- if(!title){var f=roomList().filter(function(x){return x[0]===room})[0];title=f?f[1]:'Trò chuyện'}
- cw.room=room;cw.title=title;cw.open=true;cw.min=false;cw.unread=false;
- $('cws').value=room;winState();chatSub();
-}
-function chatSub(){
- if(cw.un){cw.un();cw.un=null}
- var list=$('cwl');list.textContent='';cw.msgs=[];
- if(!cw.room)return;
- if(!bd.db){list.appendChild(el('p','Cần đăng nhập claude.ai để trò chuyện.','msg'));return}
- var room=cw.room,path='chat/'+room+'/msgs';
- async function paint(){
-  var ids=[];cw.msgs.forEach(function(m){if(m.uid&&ids.indexOf(m.uid)<0)ids.push(m.uid)});
-  await getNames(ids);if(room!==cw.room)return;
-  list.textContent='';
-  if(!cw.msgs.length)list.appendChild(el('p','Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!','msg'));
-  cw.msgs.forEach(function(m){
-   var own=!!m.uid&&m.uid===bd.uid,r=el('div',null,'msgb'+(own?' me':''));
-   r.appendChild(el('small',dname(m.uid)+' · '+new Date(m.ts||0).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})));
-   r.appendChild(el('div',String(m.text||'')));
-   if(own||bd.mod){var x=el('button','xóa','del');x.onclick=function(){bd.db.collection(path).doc(m.id).delete().catch(function(){})};r.appendChild(x)}
-   list.appendChild(r);
-  });
-  list.scrollTop=list.scrollHeight;
- }
- cw.un=bd.db.collection(path).orderBy('ts','desc').limit(60).onSnapshot(function(sn){
-  var n=sn.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).reverse(),lastm=n[n.length-1];
-  if(cw.min&&n.length>cw.msgs.length&&cw.msgs.length&&lastm&&lastm.uid!==bd.uid){cw.unread=true;winState()}
-  cw.msgs=n;paint();
- },function(){list.textContent='Không đọc được tin nhắn.'});
-}
-function sendChat(){
- var inp=$('cwin'),t=inp.value.trim();
- if(!t||!bd.db||!cw.room||Date.now()-cw.last<2000)return;cw.last=Date.now();
- bd.db.collection('chat/'+cw.room+'/msgs').add({uid:bd.uid,text:t.slice(0,300),ts:Date.now()}).then(function(){inp.value=''}).catch(function(e){$('cwl').appendChild(el('p',e&&e.code==='not_granted'?'Bạn chỉ có quyền xem, chưa gửi được tin.':'Không gửi được tin.','msg'))});
-}
-roomList().forEach(function(r){var o=document.createElement('option');o.value=r[0];o.textContent=r[1];$('cws').appendChild(o)});
-$('cws').onchange=function(){openChat(this.value,this.options[this.selectedIndex].textContent)};
-$('cwfab').onclick=function(){openChat()};
-$('cwh').onclick=function(){cw.min=!cw.min;if(!cw.min)cw.unread=false;winState()};
-$('cwm').onclick=function(e){e.stopPropagation();cw.min=!cw.min;if(!cw.min)cw.unread=false;winState()};
-$('cwx').onclick=function(e){e.stopPropagation();cw.open=false;winState()};
-$('cwsend').onclick=sendChat;
-$('cwin').onkeydown=function(e){if(e.key==='Enter')sendChat()};
-window.onLib=function(){chatMount('chat3',cur?'loai-'+LIB.indexOf(cur):null,cur?cur.n:'')};
-function buildEm(){var b=$('m_em');b.textContent='';EM.forEach(function(e){var x=el('button',e);x.type='button';x.className='chip'+(bd.em===e?' sel':'');x.onclick=function(){bd.em=e;buildEm()};b.appendChild(x)})}
+function chatMount(){}
+function buildEm(){var b=$('m_em');b.textContent='';EM.forEach(function(e){var x=el('button',e);x.type='button';x.className='chip'+(bd.em===e?' sel':'');x.onclick=function(){bd.em=e;buildEm();if(!bd.avatar)setAv($('m_av'),'',e)};b.appendChild(x)})}
+function isImg(u){return typeof u==='string'&&u.indexOf('data:image/jpeg;base64,')===0&&u.length<60000}
+function setAv(box,url,emoji){box.textContent='';if(isImg(url)){var im=document.createElement('img');im.src=url;im.alt='';box.appendChild(im)}else box.textContent=emoji||'👤'}
 function fillMe(){
  var q=bd.prof[bd.uid];
- if(q&&!bd.meDone){bd.meDone=1;$('m_nick').value=q.nick||'';$('m_area').value=q.area||'';$('m_bio').value=q.bio||'';if(q.emoji){bd.em=q.emoji;buildEm()}}
- $('t6').textContent=(q&&q.emoji)||'👤';
+ if(q&&!bd.meDone){bd.meDone=1;$('m_nick').value=q.nick||'';$('m_area').value=q.area||'';$('m_bio').value=q.bio||'';bd.avatar=isImg(q.avatar)?q.avatar:'';if(q.emoji){bd.em=q.emoji;buildEm()}}
+ var av=(q&&isImg(q.avatar))?q.avatar:'',em=(q&&q.emoji)||'👤';
+ setAv($('t6'),av,em);setAv($('m_av'),bd.avatar!==undefined&&bd.meDone?bd.avatar:av,em);
 }
+function pubObj(){return {nick:$('m_nick').value.trim().slice(0,30),emoji:bd.em,area:$('m_area').value.trim().slice(0,60),bio:$('m_bio').value.trim().slice(0,200),avatar:bd.avatar||'',ts:Date.now()}}
+function fillPriv(){
+ if(bd.privDone)return;bd.privDone=1;var m=bd.me||{};
+ $('m_fn').value=m.fn||'';$('m_gd').value=m.gd||'';$('m_bd').value=m.bd||'';$('m_ph').value=m.ph||'';$('m_ml').value=m.ml||'';$('m_ad').value=m.ad||'';
+}
+function toAvatar(file){
+ return new Promise(function(res,rej){
+  var i=new Image();
+  i.onload=function(){var c=document.createElement('canvas'),n=128;c.width=n;c.height=n;var w=i.naturalWidth,h=i.naturalHeight,m=Math.min(w,h);c.getContext('2d').drawImage(i,(w-m)/2,(h-m)/2,m,m,0,0,n,n);res(c.toDataURL('image/jpeg',0.8))};
+  i.onerror=function(){rej(new Error('bad'))};i.src=URL.createObjectURL(file);
+ });
+}
+$('m_file').onchange=async function(e){
+ var f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!bd.db||!bd.uid){$('acc').textContent='Cần đăng nhập claude.ai để đổi ảnh.';return}
+ try{
+  var u=await toAvatar(f);if(!isImg(u))throw new Error('big');
+  bd.avatar=u;setAv($('m_av'),u,bd.em);
+  await bd.db.doc('profiles/'+bd.uid).set(pubObj());$('acc').textContent='Đã cập nhật ảnh đại diện.';
+ }catch(err){$('acc').textContent='Không đổi được ảnh, hãy thử ảnh khác.'}
+};
+$('m_avdel').onclick=async function(){
+ if(!bd.db||!bd.uid)return;bd.avatar='';setAv($('m_av'),'',bd.em);
+ try{await bd.db.doc('profiles/'+bd.uid).set(pubObj());$('acc').textContent='Đã xóa ảnh đại diện.'}catch(e){$('acc').textContent='Không xóa được ảnh.'}
+};
+$('m_psave').onclick=async function(){
+ if(!bd.db||!bd.uid){$('pacc').textContent='Cần đăng nhập claude.ai để lưu thông tin.';return}
+ try{await bd.db.collection('data/users/'+bd.uid).doc('me').set({fn:$('m_fn').value.trim(),gd:$('m_gd').value,bd:$('m_bd').value,ph:$('m_ph').value.trim(),ml:$('m_ml').value.trim(),ad:$('m_ad').value.trim(),ts:Date.now()});$('pacc').textContent='Đã lưu thông tin cá nhân.'}
+ catch(e){$('pacc').textContent='Không lưu được thông tin cá nhân.'}
+};
+function subTab(n){$('sub1').hidden=n!==1;$('sub2').hidden=n!==2;$('s1').className=n===1?'on':'';$('s2').className=n===2?'on':''}
+$('s1').onclick=function(){subTab(1)};$('s2').onclick=function(){subTab(2)};
+var PTYPE=[['Chó','🐕','Số microchip hoặc mã nhận dạng'],['Mèo','🐈','Số microchip hoặc mã nhận dạng'],['Thỏ','🐇','Chế độ ăn, chuồng nuôi'],['Hamster/chuột lang','🐹','Chế độ ăn, chuồng nuôi'],['Chim/Vẹt','🦜','Số vòng chân'],['Cá cảnh','🐠','Bể: thể tích, loại nước, số lượng'],['Rùa/bò sát','🐢','Chuồng: nhiệt độ, độ ẩm, đèn UVB'],['Gà/vịt','🐓','Mã chuồng hoặc số đăng ký'],['Heo','🐖','Mã tai hoặc số đăng ký chuồng'],['Bò/dê/trâu','🐄','Mã tai hoặc số đăng ký chuồng'],['Khác','🐾','Thông tin thêm']];
+function ptype(t){return PTYPE.filter(function(x){return x[0]===t})[0]||PTYPE[PTYPE.length-1]}
+(function(){var sel=$('p_t');PTYPE.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1]+' '+x[0];sel.appendChild(o)});sel.onchange=function(){$('p_e').placeholder=ptype(sel.value)[2]};sel.onchange()})();
 function daysTo(v){return v?Math.round((new Date(v+'T00:00:00')-new Date().setHours(0,0,0,0))/86400000):null}
+function fmtD(v){return v?new Date(v+'T00:00:00').toLocaleDateString('vi-VN'):''}
+function ageOf(b){
+ if(!b)return '';var d=new Date(b+'T00:00:00'),n=new Date();
+ var m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth()-(n.getDate()<d.getDate()?1:0);
+ if(isNaN(m)||m<0)return '';if(m<12)return m+' tháng';
+ var y=Math.floor(m/12),r=m%12;return y+' tuổi'+(r?' '+r+' tháng':'');
+}
+function pmsg(t){$('pmsg').textContent=t}
+function petPath(){return 'data/users/'+bd.uid}
+function recList(w,arr,fmt,save){
+ arr.map(function(v,i){return {v:v,i:i}}).sort(function(a,b){return String(b.v.d||'').localeCompare(String(a.v.d||''))}).forEach(function(x){
+  var r=el('div',null,'rec');r.appendChild(el('span',fmt(x.v)));
+  var b=el('button','✕','del');b.onclick=function(){var a2=arr.slice();a2.splice(x.i,1);save(a2)};r.appendChild(b);w.appendChild(r);
+ });
+ if(!arr.length)w.appendChild(el('div','Chưa có ghi chép.','cmt'));
+}
+function mini(labels){
+ var box=el('div',null,'mini'),ins=[];
+ labels.forEach(function(l){var i=document.createElement('input');i.type=l[1];i.placeholder=l[0];i.title=l[0];if(l[1]==='text')i.maxLength=80;box.appendChild(l[1]==='date'?el('small',l[0]):document.createTextNode(''));box.appendChild(i);ins.push(i)});
+ return {box:box,ins:ins};
+}
+function petDetail(q,T,age){
+ var w=el('div'),c=el('div',null,'cert');
+ c.appendChild(el('h4','GIẤY KHAI SINH THÚ NUÔI'));
+ function row(a,b){if(!b)return;var r=el('div');r.appendChild(el('span',a));r.appendChild(el('span',String(b)));c.appendChild(r)}
+ row('Tên',q.name);row('Loại',q.type);row('Giống hoặc loài',q.species);row('Giới tính',q.sex);
+ row('Ngày sinh',fmtD(q.born));row('Tuổi',age);row('Nơi sinh, nguồn gốc',q.origin);row('Màu sắc, dấu hiệu',q.marks);
+ row(T[2],q.extra);row('Cân nặng',q.weight?q.weight+' kg':'');row('Triệt sản',q.neut?'Đã triệt sản':'');
+ row('Chủ nuôi',dname(bd.uid));row('Lập hồ sơ',q.ts?new Date(q.ts).toLocaleDateString('vi-VN'):'');
+ c.appendChild(el('div','Hồ sơ tự lập trong ứng dụng, không phải giấy tờ pháp lý.','cmt'));w.appendChild(c);
+ var ref=bd.db.collection(petPath()).doc(q.id);
+ // tiêm phòng
+ w.appendChild(el('div','💉 Tiêm phòng và tẩy giun','grp'));
+ var vs=Array.isArray(q.vaccs)?q.vaccs:[];
+ recList(w,vs,function(v){return fmtD(v.d)+' · '+(v.n||'')},function(a){ref.update({vaccs:a}).catch(function(){pmsg('Không cập nhật được.')})});
+ var fv=mini([['Tên vắc-xin hoặc thuốc (ví dụ: dại)','text'],['Ngày tiêm','date'],['Mũi kế tiếp (nếu có)','date']]);
+ var bv=el('button','Thêm mũi tiêm','del');
+ bv.onclick=function(){var n=fv.ins[0].value.trim(),d=fv.ins[1].value,nx=fv.ins[2].value;if(!n||!d)return;var u={vaccs:vs.concat([{n:n,d:d}])};if(nx)u.vacc=nx;ref.update(u).catch(function(){pmsg('Không lưu được.')})};
+ w.appendChild(fv.box);w.appendChild(bv);
+ // bệnh
+ w.appendChild(el('div','🩺 Bệnh và lần khám','grp'));
+ var il=Array.isArray(q.ills)?q.ills:[];
+ recList(w,il,function(v){return fmtD(v.d)+' · '+(v.t||'')+(v.x?' → '+v.x:'')},function(a){ref.update({ills:a}).catch(function(){pmsg('Không cập nhật được.')})});
+ var fi=mini([['Bệnh hoặc triệu chứng','text'],['Điều trị, thuốc','text'],['Ngày khám','date']]);
+ var bi=el('button','Thêm ghi chép','del');
+ bi.onclick=function(){var t=fi.ins[0].value.trim(),x=fi.ins[1].value.trim(),d=fi.ins[2].value;if(!t||!d)return;ref.update({ills:il.concat([{t:t,x:x,d:d}])}).catch(function(){pmsg('Không lưu được.')})};
+ w.appendChild(fi.box);w.appendChild(bi);
+ if(q.health){w.appendChild(el('div','📝 Ghi chú','grp'));w.appendChild(el('p',String(q.health)))}
+ w.appendChild(el('div','Thông tin chỉ để theo dõi, không thay thế bác sĩ thú y.','cmt'));
+ return w;
+}
+function openForm(q){
+ bd.editId=q?q.id:null;$('pform').hidden=false;$('pft').textContent=q?'Sửa hồ sơ':'Hồ sơ mới';
+ q=q||{};
+ $('p_t').value=q.type||'Chó';$('p_t').onchange();
+ $('p_n').value=q.name||'';$('p_s').value=q.species||'';$('p_g').value=q.sex||'';$('p_b').value=q.born||'';
+ $('p_o').value=q.origin||'';$('p_m').value=q.marks||'';$('p_e').value=q.extra||'';$('p_w').value=q.weight||'';
+ $('p_ne').checked=!!q.neut;$('p_h').value=q.health||'';
+}
+$('pnew').onclick=function(){if($('pform').hidden)openForm(null);else $('pform').hidden=true};
+$('p_cancel').onclick=function(){$('pform').hidden=true};
+$('p_save').onclick=async function(){
+ if(!bd.db||!bd.uid){pmsg('Cần đăng nhập claude.ai để lưu hồ sơ.');return}
+ var n=$('p_n').value.trim();if(!n){pmsg('Hãy nhập tên thú nuôi.');return}
+ var o={type:$('p_t').value,name:n,species:$('p_s').value.trim(),sex:$('p_g').value,born:$('p_b').value,origin:$('p_o').value.trim(),marks:$('p_m').value.trim(),extra:$('p_e').value.trim(),weight:$('p_w').value.trim(),neut:$('p_ne').checked,health:$('p_h').value.trim()};
+ try{
+  if(bd.editId)await bd.db.collection(petPath()).doc(bd.editId).update(o);
+  else{o.vaccs=[];o.ills=[];o.ts=Date.now();await bd.db.collection(petPath()).doc('pet_'+Date.now()).set(o)}
+  $('pform').hidden=true;pmsg('');
+ }catch(e){pmsg('Không lưu được hồ sơ.')}
+};
 function renderPets(){
  var box=$('petl'),sel=$('f_pet');box.textContent='';
  while(sel.options.length>1)sel.remove(1);
- if(!bd.pets.length)box.appendChild(el('p','Bạn chưa thêm thú nuôi nào.','msg'));
+ if(!bd.db){box.appendChild(el('p','Cần đăng nhập claude.ai để lưu hồ sơ thú nuôi.','msg'));return}
+ if(!bd.pets.length)box.appendChild(el('p','Bạn chưa có hồ sơ nào. Bấm "＋ Thêm thú nuôi" để tạo.','msg'));
  bd.pets.forEach(function(q,i){
   var o=document.createElement('option');o.value=i;o.textContent=String(q.name||'Thú nuôi');sel.appendChild(o);
-  var d=el('div',null,'post'),sr=el('div',null,'stks'),n=daysTo(q.vacc);
-  d.appendChild(el('b','🐾 '+String(q.name||'')+(q.species?' · '+q.species:'')));
+  var T=ptype(q.type),d=el('div',null,'post'),sr=el('div',null,'stks'),n=daysTo(q.vacc),age=ageOf(q.born)||q.age||'';
+  d.appendChild(el('b',T[1]+' '+String(q.name||'')+' · '+(q.type||'Thú nuôi')));
+  var inf=[q.species,q.sex,age].filter(Boolean).join(' · ');if(inf)d.appendChild(el('small',inf));
+  if(q.neut)stkRaw(sr,'✂️ Đã triệt sản','');
   if(n!==null&&n<0)stkRaw(sr,'💉 Quá hạn tiêm '+(-n)+' ngày','red');else if(n!==null&&n<=14)stkRaw(sr,'💉 Sắp đến hạn tiêm ('+n+' ngày)','w');
   d.appendChild(sr);
-  var inf=[q.age&&'Tuổi/ngày sinh: '+q.age,q.weight&&'Cân nặng: '+q.weight+' kg',q.vacc&&'Tiêm tiếp theo: '+new Date(q.vacc+'T00:00:00').toLocaleDateString('vi-VN')].filter(Boolean);
-  if(inf.length)d.appendChild(el('div',inf.join(' · ')));
-  if(q.health)d.appendChild(el('p',String(q.health)));
-  var ac=el('div',null,'acts'),x=el('button','Xóa','del');
-  x.onclick=function(){bd.db.collection('data/users/'+bd.uid).doc(q.id).delete().catch(function(){})};
-  var lb=el('button','🔎 Báo đi lạc','del');lb.onclick=function(){tab(5);setKind('lac');$('f_pet').value=String(i);$('f_pet').onchange()};ac.appendChild(lb);ac.appendChild(x);d.appendChild(ac);box.appendChild(d);
+  var ac=el('div',null,'acts'),open=bd.petOpen===q.id;
+  function btn(t,fn){var b=el('button',t,'del');b.onclick=fn;ac.appendChild(b);return b}
+  btn(open?'Thu gọn':'Xem hồ sơ',function(){bd.petOpen=open?null:q.id;renderPets()});
+  btn('Sửa',function(){openForm(q);$('pform').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  btn('🔎 Báo đi lạc',function(){tab(5);setKind('lac');$('f_pet').value=String(i);$('f_pet').onchange()});
+  var x=btn('Xóa',function(){if(x.dataset.k){bd.db.collection(petPath()).doc(q.id).delete().catch(function(){})}else{x.dataset.k=1;x.textContent='Bấm lần nữa để xóa'}});
+  d.appendChild(ac);
+  if(open)d.appendChild(petDetail(q,T,age));
+  box.appendChild(d);
  });
 }
 $('f_pet').onchange=function(){
  var q=bd.pets[+this.value];if(!q)return;
- $('f_sp').value=[q.species,q.age].filter(Boolean).join(', ');
- $('f_ds').value=[q.name&&'Tên bé: '+q.name,q.weight&&q.weight+' kg'].filter(Boolean).join(' · ');
+ $('f_sp').value=[q.species||q.type,ageOf(q.born)||q.age].filter(Boolean).join(', ');
+ $('f_ds').value=[q.name&&'Tên bé: '+q.name,q.marks,q.weight&&q.weight+' kg'].filter(Boolean).join(' · ');
 };
 $('m_save').onclick=async function(){
  if(!bd.db||!bd.uid){$('acc').textContent='Cần đăng nhập claude.ai để lưu hồ sơ.';return}
- try{await bd.db.doc('profiles/'+bd.uid).set({nick:$('m_nick').value.trim().slice(0,30),emoji:bd.em,area:$('m_area').value.trim().slice(0,60),bio:$('m_bio').value.trim().slice(0,200),ts:Date.now()});$('acc').textContent='Đã lưu hồ sơ.'}
+ try{await bd.db.doc('profiles/'+bd.uid).set(pubObj());$('acc').textContent='Đã lưu hồ sơ công khai.'}
  catch(e){$('acc').textContent='Không lưu được hồ sơ.'}
 };
-$('p_add').onclick=async function(){
- if(!bd.db||!bd.uid){$('acc').textContent='Cần đăng nhập claude.ai để lưu thú nuôi.';return}
- var n=$('p_n').value.trim();if(!n)return;
- try{await bd.db.collection('data/users/'+bd.uid).doc('pet_'+Date.now()).set({name:n,species:$('p_s').value.trim(),age:$('p_b').value.trim(),weight:$('p_w').value.trim(),vacc:$('p_v').value,health:$('p_h').value.trim(),ts:Date.now()});
-  ['p_n','p_s','p_b','p_w','p_v','p_h'].forEach(function(i){$(i).value=''})}catch(e){$('acc').textContent='Không lưu được thú nuôi.'}
-};
 function afterInit(){
- $('acc').textContent=bd.uid?'Đã đăng nhập bằng tài khoản claude.ai của bạn. Hãy đặt biệt danh để mọi người nhận ra bạn.':'Chưa nhận được danh tính người dùng. Hãy đăng nhập claude.ai.';
- Object.keys(chatArgs).forEach(function(b){chatMount(b,chatArgs[b][0],chatArgs[b][1])});
- if(cw.open)chatSub();
- if(bd.uid)bd.db.collection('data/users/'+bd.uid).onSnapshot(function(sn){bd.pets=sn.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).sort(function(a,b){return (a.ts||0)-(b.ts||0)});renderPets()},function(){});
+ $('acc').textContent=bd.uid?'Đã đăng nhập bằng tài khoản claude.ai của bạn. Hãy đặt biệt danh và ảnh đại diện để mọi người nhận ra bạn.':'Chưa nhận được danh tính người dùng. Hãy đăng nhập claude.ai.';
+ if(bd.uid)bd.db.collection('data/users/'+bd.uid).onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id==='me'){bd.me=d.data()||{};fillPriv()}});bd.pets=sn.docs.filter(function(d){return d.id.indexOf('pet_')===0}).map(function(d){var x=d.data()||{};x.id=d.id;return x}).sort(function(a,b){return (a.ts||0)-(b.ts||0)});renderPets()},function(){});
 }
 buildEm();
 buildPick();setKind('tang');initBoard();
