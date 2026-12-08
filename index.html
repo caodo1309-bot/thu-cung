@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ tay Động vật</title>
+<meta name="claude:search" content="Ứng dụng tra cứu động vật bằng tiếng Việt. Người dùng tải ảnh hoặc video lên để nhận diện loài, xem độ chắc chắn, loài dễ nhầm lẫn và tình trạng bảo tồn, hoặc gõ tên con vật để đọc thông tin. Giao diện sáng tối, giống iNaturalist hoặc Seek.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#1d1612;--card:#2a201a;--tx:#f1e6da;--mut:#b8a592;--ac:#d4915a;--acx:#1d1008;--bd:#42332a;--warn:#4a3817;--warnx:#f3d58a;--sh:0 2px 10px rgba(0,0,0,.35);--navh:66px;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ac);z-index:20}
+.hd{position:relative;background:var(--ac);color:var(--acx);padding:16px 66px 30px 18px;border-radius:0 0 30px 30px;font-weight:800;font-size:1.35rem}
+#t6{position:absolute;right:14px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid var(--acx);background:rgba(255,255,255,.25);font-size:1.3rem;cursor:pointer;padding:0}
+.chatl{max-height:300px;overflow-y:auto;margin-bottom:8px}.msgb{background:var(--bg);border-radius:14px;padding:6px 10px;margin:6px 36px 6px 0}.msgb.me{margin:6px 0 6px 36px;background:var(--ac);color:var(--acx)}.msgb small{color:var(--mut)}.msgb.me small{color:inherit;opacity:.85}.msgb .del{padding:0 8px;font-size:.72rem;margin-top:2px}
+.hd small{display:block;font-weight:400;font-size:.85rem;opacity:.92}
+main{max-width:720px;margin:-16px auto 0;padding:0 14px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid var(--bd)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;min-height:var(--navh);background:var(--card);border-top:1px solid var(--bd);display:flex;align-items:flex-end;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 0}
+.nav button i{font-style:normal;font-size:1.35rem}.nav button.on{color:var(--ac);font-weight:700}
+#t1{margin-top:-28px;color:var(--tx)}#t1 i{width:62px;height:62px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 4px 14px rgba(0,0,0,.28);border:4px solid var(--card)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:9px 4px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;font:inherit;font-size:.88rem;cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+.ktabs-x{}#ktabs{overflow-x:auto}#ktabs button{flex:0 0 auto;padding:9px 14px;white-space:nowrap}
+#cw{position:fixed;right:12px;bottom:calc(var(--navh) + 8px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 24px));height:min(440px,calc(100vh - 160px));z-index:14;background:var(--card);border:1px solid var(--bd);border-radius:16px 16px 12px 12px;box-shadow:0 6px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
+#cw[hidden]{display:none}#cw.min{height:auto}#cw.min #cwb{display:none}
+#cwh{background:var(--ac);color:var(--acx);padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+#cwh button{background:none;border:0;color:inherit;font-size:1.1rem;cursor:pointer;padding:0 6px}
+#cwb{display:flex;flex-direction:column;flex:1;min-height:0;padding:8px}#cwb select{margin-top:0}
+#cw .chatl{flex:1;max-height:none;margin:6px 0}
+#cwi{display:flex;gap:6px}#cwi input{margin-top:0;flex:1}#cwi button{border:0;border-radius:50%;width:42px;background:var(--ac);color:var(--acx);cursor:pointer}
+#cwfab{position:fixed;right:14px;bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:1.5rem;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:14;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:12px 6px;text-align:center;color:var(--tx);font:inherit;cursor:pointer}
+.tile .em,.dt2 .em{font-size:2.1rem;display:block;line-height:1.2}.tile b{display:block}.tile small,.dt2 small{display:block;color:var(--mut);font-size:.78rem}
+.dt2{display:flex;align-items:center;gap:12px;margin:10px 0}.dt2 b{font-size:1.15rem}
+@media (max-width:760px){#cw{left:8px;right:8px;width:auto;height:min(60vh,460px);bottom:calc(var(--navh) + 34px + env(safe-area-inset-bottom,0px))}body.cwo{padding-bottom:calc(var(--navh) + 62vh)}body.cwm{padding-bottom:calc(var(--navh) + 90px)}}
+.drop{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:3px solid var(--ac);border-radius:26px;background:var(--bg);text-align:center;color:var(--mut);cursor:pointer;padding:12px}
+.drop input{display:none}
+.prev{margin-top:10px;text-align:center}.prev img,.prev video{max-width:100%;max-height:260px;border-radius:16px}
+textarea,input[type=text],input[type=date],select{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);font:inherit;margin-top:8px}
+.go{width:100%;margin-top:10px;padding:13px;border:0;border-radius:999px;background:var(--ac);color:var(--acx);font:inherit;font-weight:700;cursor:pointer}.go:disabled{opacity:.5;cursor:default}
+.msg{color:var(--mut);padding:6px 0;margin:0}
+.name{font-size:1.3rem;font-weight:800;margin:0}.sci{font-style:italic;color:var(--mut);margin:0 0 8px}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--ac)}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}ul{margin:4px 0 0;padding-left:20px}
+.note{background:var(--warn);color:var(--warnx);border-radius:14px;padding:10px 12px;font-size:.88rem;margin-top:12px}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:2px 10px;font-size:.85rem;margin-right:6px}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:7px 13px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.chip.sel{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.grp{font-weight:700;font-size:.9rem;color:var(--mut);margin:8px 0 6px}
+.chk{display:flex;gap:8px;font-size:.88rem;margin-top:8px;align-items:flex-start}.chk input{margin-top:4px}
+.post{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}.post>b{font-size:1.05rem}.post small{color:var(--mut)}.post p{margin:6px 0}
+.stks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.stk{display:inline-flex;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--ac);color:var(--acx);transform:rotate(-1.5deg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.stk.red{background:#c0392b;color:#fff}.stk.w{background:#f2b632;color:#3b2a00}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.del{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.panel{background:var(--bg);border-radius:16px;padding:10px;margin-top:10px}
+.stars button{border:0;background:none;font-size:1.7rem;color:var(--bd);cursor:pointer;padding:0 2px}.stars button.on{color:#f5a623}
+.cmt{font-size:.82rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="hd">🍃 Sổ tay Động vật<button id="t6" title="Tài khoản của tôi">👤</button><small>Khám phá, chăm sóc và cứu hộ</small></header>
+<main>
+
+<section id="p1">
+ <div class="card">
+  <label class="drop"><input id="file" type="file" accept="image/*,video/*"><span id="dropt">Chạm để chụp hoặc chọn ảnh/video</span></label>
+  <div class="prev" id="prev"></div>
+  <textarea id="ctx" rows="2" placeholder="Ghi chú thêm (không bắt buộc): nơi thấy, kích thước, tiếng kêu..."></textarea>
+  <button class="go" id="go1" disabled>Nhận diện và xác minh</button>
+ </div>
+ <div id="out1"></div>
+</section>
+
+<section id="p2" hidden>
+ <div class="card">
+  <input id="q" type="text" placeholder="Ví dụ: tê tê, cá heo Irrawaddy, rắn hổ mang...">
+  <button class="go" id="go2">Tra cứu</button>
+ </div>
+ <div id="out2"></div>
+</section>
+
+<section id="p3" hidden>
+ <div class="tabs"><button id="m0" class="on">Tất cả</button><button id="m1">Vật nuôi</button><button id="m2">Hoang dã</button></div>
+ <div class="card">
+  <input id="q3" type="text" placeholder="🔎 Tìm loài hoặc giống (ví dụ: Poodle, rắn, voi)..." style="margin-top:0">
+  <button class="go" id="go3" style="margin-top:8px">Tra cứu tên này</button>
+ </div>
+ <div class="card"><div id="chips"></div></div>
+ <div id="out3"></div>
+ <div id="chat3"></div>
+</section>
+
+<section id="p4" hidden>
+ <div class="card">
+  <p class="grp">Tìm cơ sở gần bạn trên Google Maps</p>
+  <input id="city" type="text" placeholder="Khu vực của bạn, ví dụ: Quận 7, TP.HCM (để trống nếu muốn tìm gần vị trí hiện tại)">
+  <div id="mapbtns" style="margin-top:10px"></div>
+  <div class="note">Ứng dụng không tự lưu danh sách cơ sở để tránh thông tin cũ. Hãy kiểm tra giờ mở cửa, đánh giá và gọi điện xác nhận trước khi đến.</div>
+ </div>
+ <div class="card">
+  <p class="grp">Gặp động vật hoang dã bị thương hoặc bị nuôi nhốt trái phép</p>
+  <ul>
+   <li>Gọi đường dây nóng miễn phí của Trung tâm Giáo dục Thiên nhiên (ENV): <b>1800-1522</b>. ENV hướng dẫn gọi trực tiếp vào giờ hành chính, thứ Hai đến thứ Sáu (8:00 - 17:30).</li>
+   <li>Có thể báo Chi cục Kiểm lâm địa phương. Ở TP.HCM có Trung tâm cứu hộ động vật hoang dã Củ Chi tiếp nhận động vật được cứu hộ.</li>
+   <li>Không tự bắt rắn, thú dữ hay tự thả về rừng. Giữ khoảng cách, giữ yên tĩnh, chụp ảnh và ghi lại vị trí để báo.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="p5" hidden>
+ <div class="tabs" id="ktabs"></div>
+ <div class="card">
+  <p class="msg" id="khint"></p>
+  <select id="f_pet"><option value="">Chọn từ thú nuôi của tôi (không bắt buộc)</option></select>
+  <input id="f_sp" type="text" maxlength="80" placeholder="Loài và giống, tuổi (ví dụ: mèo ta 3 tháng)">
+  <textarea id="f_ds" rows="3" maxlength="500" placeholder="Mô tả: sức khỏe, tính cách, đã tiêm phòng chưa, hoàn cảnh..."></textarea>
+  <input id="f_ar" type="text" maxlength="80" placeholder="Khu vực (quận/huyện, tỉnh/thành)">
+  <div id="f_lost" style="display:none"><input id="f_loc" type="text" maxlength="100" placeholder="Nơi thấy lần cuối (tên đường, khu vực)"><p class="grp">Ngày mất hoặc ngày nhặt được</p><input id="f_dt" type="date"></div>
+  <input id="f_ct" type="text" maxlength="80" placeholder="Cách liên hệ (Zalo, số điện thoại...)">
+  <label class="chk" id="f_okw"><input id="f_ok" type="checkbox"><span>Tôi xác nhận đây không phải động vật hoang dã thuộc diện được bảo vệ.</span></label>
+  <p class="grp">Gắn nhãn dán</p><div class="stks" id="f_st"></div>
+  <button class="go" id="f_go">Đăng tin</button>
+  <div class="note">Thông tin liên hệ hiển thị cho mọi người xem trang này. Không đăng địa chỉ nhà chính xác hay giấy tờ cá nhân. Ứng dụng không xác minh người đăng: hãy gặp ở nơi công cộng, xem sổ tiêm phòng và không chuyển tiền trước.</div>
+ </div>
+ <p class="msg" id="bmsg"></p>
+ <div id="plist"></div>
+ <div id="chat5"></div>
+</section>
+<section id="p6" hidden>
+ <div class="card">
+  <p class="grp">Tài khoản của tôi</p>
+  <p class="msg" id="acc">Đang kiểm tra đăng nhập...</p>
+  <input id="m_nick" type="text" maxlength="30" placeholder="Biệt danh hiển thị">
+  <div id="m_em" style="margin-top:8px"></div>
+  <input id="m_area" type="text" maxlength="60" placeholder="Khu vực (quận/huyện, tỉnh/thành)">
+  <textarea id="m_bio" rows="2" maxlength="200" placeholder="Giới thiệu ngắn về bạn và kinh nghiệm nuôi thú"></textarea>
+  <button class="go" id="m_save">Lưu hồ sơ</button>
+  <div class="cmt" style="margin-top:8px">Hồ sơ (biệt danh, biểu tượng, khu vực, giới thiệu) hiển thị với người dùng khác trong bảng tin và trò chuyện.</div>
+ </div>
+ <div class="card">
+  <p class="grp">Thú nuôi của tôi</p>
+  <div id="petl"></div>
+  <input id="p_n" type="text" maxlength="40" placeholder="Tên (ví dụ: Mướp)">
+  <input id="p_s" type="text" maxlength="60" placeholder="Loài và giống (ví dụ: mèo Anh lông ngắn)">
+  <input id="p_b" type="text" maxlength="40" placeholder="Ngày sinh hoặc tuổi">
+  <input id="p_w" type="text" maxlength="10" placeholder="Cân nặng (kg)">
+  <p class="grp">Ngày tiêm phòng tiếp theo</p>
+  <input id="p_v" type="date">
+  <textarea id="p_h" rows="2" maxlength="300" placeholder="Ghi chú sức khỏe, thuốc, dị ứng..."></textarea>
+  <button class="go" id="p_add">Thêm thú nuôi</button>
+  <div class="note">Hồ sơ thú nuôi được lưu ở khu vực riêng của tài khoản bạn, người khác không xem được. Chỉ thông tin bạn tự đưa vào tin đăng mới hiển thị công khai.</div>
+ </div>
+</section>
+</main>
+<div id="cw" hidden>
+ <div id="cwh"><span id="cwt">Trò chuyện</span><span><button id="cwm" title="Thu nhỏ">–</button><button id="cwx" title="Đóng">✕</button></span></div>
+ <div id="cwb"><select id="cws"></select><div id="cwl" class="chatl"></div><div id="cwi"><input id="cwin" type="text" maxlength="300" placeholder="Aa"><button id="cwsend" title="Gửi">➤</button></div><div class="cmt">Tin nhắn hiển thị cho mọi người xem trang. Không chia sẻ thông tin nhạy cảm.</div></div>
+</div>
+<button id="cwfab" title="Trò chuyện">💬</button>
+<nav class="nav"><button id="t2"><i>🔎</i>Tra cứu</button><button id="t3"><i>📚</i>Danh mục</button><button id="t1" class="on"><i>📷</i>Nhận diện</button><button id="t4"><i>📍</i>Gần tôi</button><button id="t5"><i>🤝</i>Cộng đồng</button></nav>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var media=null,kind=null;
+
+function tab(n){[1,2,3,4,5,6].forEach(function(i){$('p'+i).hidden=n!==i;$('t'+i).className=n===i?'on':''})}
+[1,2,3,4,5,6].forEach(function(i){$('t'+i).onclick=function(){tab(i)}});
+
+$('file').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  media=f;kind=f.type.indexOf('video')===0?'video':'image';
+  var u=URL.createObjectURL(f),el=document.createElement(kind==='video'?'video':'img');
+  el.src=u;if(kind==='video'){el.controls=true;el.muted=true;el.playsInline=true}
+  $('prev').textContent='';$('prev').appendChild(el);
+  $('dropt').textContent=f.name;$('go1').disabled=false;
+};
+
+function frameBlob(src,w,h){
+  var c=document.createElement('canvas'),m=768,s=Math.min(1,m/Math.max(w,h));
+  c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  return new Promise(function(r){c.toBlob(r,'image/jpeg',0.8)});
+}
+function imgBlob(file){
+  return new Promise(function(res,rej){
+    var i=new Image();i.onload=function(){frameBlob(i,i.naturalWidth,i.naturalHeight).then(res)};
+    i.onerror=function(){rej(new Error('Không đọc được ảnh'))};i.src=URL.createObjectURL(file);
+  });
+}
+function videoFrames(file,n){
+  return new Promise(function(res,rej){
+    var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+    v.src=URL.createObjectURL(file);var out=[];
+    v.onerror=function(){rej(new Error('Không đọc được video'))};
+    v.onloadedmetadata=function(){
+      var d=v.duration||1,i=0;
+      v.onseeked=function(){
+        frameBlob(v,v.videoWidth,v.videoHeight).then(function(b){
+          out.push(b);i++;
+          if(i>=n)res(out);else v.currentTime=Math.min(d-0.1,d*(i+0.5)/n);
+        });
+      };
+      v.currentTime=Math.min(d-0.1,d*0.5/n);
+    };
+  });
+}
+
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+function add(dl,label,val){
+  if(!val||(Array.isArray(val)&&!val.length))return;
+  dl.appendChild(el('dt',label));
+  if(Array.isArray(val)){var ul=el('ul');val.forEach(function(x){ul.appendChild(el('li',String(x)))});dl.appendChild(ul)}
+  else dl.appendChild(el('dd',String(val)));
+}
+function render(box,d,withConf){
+  box.textContent='';
+  var card=el('div',null,'card');
+  if(d.khong_phai_dong_vat){card.appendChild(el('p',d.khong_phai_dong_vat,'msg'));box.appendChild(card);return}
+  card.appendChild(el('p',d.ten_viet||'Chưa rõ','name'));
+  card.appendChild(el('p',d.ten_khoa_hoc||'','sci'));
+  if(withConf&&typeof d.do_chac_chan==='number'){
+    var p=Math.max(0,Math.min(100,Math.round(d.do_chac_chan)));
+    card.appendChild(el('div','Độ chắc chắn: '+p+'%'));
+    var b=el('div',null,'bar'),i=document.createElement('i');i.style.width=p+'%';b.appendChild(i);card.appendChild(b);
+  }
+  if(d.nhom)card.appendChild(el('span',d.nhom,'tag'));
+  if(d.bao_ton)card.appendChild(el('span','Bảo tồn: '+d.bao_ton,'tag'));
+  var dl=el('dl');
+  add(dl,'Căn cứ nhận diện trong ảnh/video',d.can_cu);
+  add(dl,'Đặc điểm',d.dac_diem);
+  add(dl,'Môi trường sống và phân bố',d.moi_truong);
+  add(dl,'Tuổi thọ',d.tuoi_tho);
+  add(dl,'Các giống phổ biến',d.giong);
+  add(dl,'Thức ăn',d.thuc_an);
+  add(dl,'Chăm sóc',d.cham_soc);
+  add(dl,'Tiêm phòng và tẩy giun',d.tiem_phong);
+  add(dl,'Bệnh thường gặp',d.benh);
+  add(dl,'Thú vị',d.thu_vi);
+  add(dl,'Loài dễ nhầm lẫn',d.de_nham);
+  add(dl,'Cách xác minh thêm',d.xac_minh);
+  add(dl,'An toàn',d.an_toan);
+  card.appendChild(dl);
+  var gb=el('div',null,'acts'),g1=el('button','✨ Hỏi thêm Gemini (miễn phí)','del'),g2=el('a','🔍 Google Lens','del');
+  g1.onclick=function(){askGemini(d,withConf,gb)};
+  g2.href='https://lens.google.com/';g2.target='_blank';g2.rel='noopener noreferrer';g2.style.textDecoration='none';
+  gb.appendChild(g1);gb.appendChild(g2);card.appendChild(gb);
+  card.appendChild(el('div','Kết quả do AI tạo ra và có thể sai, nhất là với ảnh mờ hoặc các loài giống nhau. Hãy đối chiếu thêm với iNaturalist, IUCN Red List hoặc chuyên gia trước khi dùng cho mục đích quan trọng.','note'));
+  box.appendChild(card);
+}
+
+function askGemini(d,conf,gb){
+ var old=gb.parentNode.querySelector('.gpanel');if(old){old.remove();return}
+ var nm='"'+(d.ten_viet||'chưa rõ')+'"'+(d.ten_khoa_hoc?' ('+d.ten_khoa_hoc+')':'');
+ var t=conf?'Mình sắp gửi một ảnh hoặc video có động vật. Một ứng dụng AI khác nhận diện đó là '+nm+(typeof d.do_chac_chan==='number'?', độ chắc chắn khoảng '+Math.round(d.do_chac_chan)+'%':'')+'. Hãy xem ảnh hoặc video và cho biết bạn có đồng ý không, đặc điểm nào xác nhận hoặc phản bác, các loài dễ nhầm và cách phân biệt, cùng tình trạng bảo tồn. Trả lời bằng tiếng Việt và nói rõ mức chắc chắn.':'Hãy tóm tắt thông tin về '+nm+': đặc điểm, môi trường sống, thức ăn, tình trạng bảo tồn hoặc cách chăm sóc nếu là vật nuôi, và nêu nguồn đáng tin cậy để kiểm chứng. Trả lời bằng tiếng Việt.';
+ var pn=el('div',null,'panel gpanel'),ta=document.createElement('textarea'),row=el('div',null,'acts'),c=el('button','Sao chép','del'),a=el('a','Mở Gemini','del');
+ pn.appendChild(el('div','Bước 1: sao chép câu hỏi. Bước 2: mở Gemini'+(conf?', tải ảnh hoặc video lên':'')+' và dán câu hỏi.','grp'));
+ ta.rows=5;ta.readOnly=true;ta.value=t;pn.appendChild(ta);
+ c.onclick=function(){
+  function done(){c.textContent='Đã sao chép ✓'}
+  function fb(){ta.select();try{document.execCommand('copy');done()}catch(e){c.textContent='Hãy chọn và sao chép thủ công'}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+ };
+ a.href='https://gemini.google.com/app';a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='none';
+ row.appendChild(c);row.appendChild(a);pn.appendChild(row);
+ pn.appendChild(el('div','Gemini là dịch vụ của Google, có gói miễn phí nhưng giới hạn và chính sách có thể thay đổi. Ứng dụng này không gửi ảnh của bạn tới Gemini, bạn tự tải lên bên đó.','cmt'));
+ gb.parentNode.insertBefore(pn,gb.nextSibling);
+}
+var SCHEMA='Trả về DUY NHẤT một đối tượng JSON, không kèm văn bản khác, với các khóa: ten_viet (string), ten_khoa_hoc (string), nhom (string), bao_ton (string, theo IUCN nếu biết), do_chac_chan (số 0-100, nếu không phải nhận diện thì bỏ qua), can_cu (mảng string: những gì nhìn thấy dẫn đến kết luận), dac_diem (mảng string), moi_truong (string, ưu tiên nói về Việt Nam nếu có), thuc_an (string), thu_vi (mảng string, tối đa 3), de_nham (mảng string: loài dễ nhầm và cách phân biệt), xac_minh (mảng string: cần chụp thêm góc nào hay kiểm tra gì), an_toan (string, nếu loài có thể nguy hiểm hoặc cần lưu ý khi tiếp cận). Nếu nội dung không có động vật, chỉ trả về {"khong_phai_dong_vat":"giải thích ngắn"}. Viết bằng tiếng Việt. Không bịa: nếu không chắc, hạ do_chac_chan và nói rõ trong can_cu.';
+
+async function run(btn,box,fn){
+  btn.disabled=true;box.textContent='';box.appendChild(el('p','Đang phân tích...','msg'));
+  try{
+    var sample=await claude.use('sample');
+    if(!sample){box.textContent='';box.appendChild(el('p','Tính năng AI chưa khả dụng trong trang này.','msg'));return}
+    var d=await fn(sample);render(box,d,box.id==='out1');
+  }catch(e){
+    box.textContent='';
+    var m=e&&e.code==='not_granted'?'Bạn cần cho phép trang hỏi Claude để dùng tính năng này.':e&&e.code==='rate_limited'?'Bạn thao tác hơi nhanh, hãy thử lại sau ít phút.':'Có lỗi: '+((e&&e.message)||'không rõ');
+    box.appendChild(el('p',m,'msg'));
+  }finally{btn.disabled=btn.id==='go1'&&!media}
+}
+
+$('go1').onclick=function(){
+  run($('go1'),$('out1'),async function(sample){
+    var lim=await sample.limits();
+    if(!lim||!lim.images)throw new Error('Môi trường này chưa hỗ trợ gửi ảnh.');
+    var blobs=kind==='video'?await videoFrames(media,4):[await imgBlob(media)];
+    var note=$('ctx').value.trim();
+    var prompt='Bạn là chuyên gia động vật học. '+(kind==='video'?'Các ảnh đính kèm là '+blobs.length+' khung hình cách đều nhau trích từ một video; hãy đối chiếu giữa các khung hình. ':'Hãy nhận diện động vật trong ảnh. ')+(note?'Ghi chú của người dùng: '+note+'. ':'')+SCHEMA;
+    return await sample.json(prompt,{images:blobs,modelTier:'default',cache:false});
+  });
+};
+$('go2').onclick=function(){
+  var q=$('q').value.trim();if(!q)return;
+  run($('go2'),$('out2'),async function(sample){
+    return await sample.json('Cung cấp thông tin về động vật có tên: "'+q+'". Bỏ qua khóa do_chac_chan, can_cu và xac_minh (nếu muốn có thể dùng xac_minh để gợi ý nguồn tra cứu). '+SCHEMA,{modelTier:'default',cache:false});
+  });
+};
+$('q').onkeydown=function(e){if(e.key==='Enter')$('go2').click()};
+
+var LIB=[
+{n:'Chó',t:'nuoi',s:['Chó Phú Quốc','Chó cỏ (chó ta)','Poodle','Golden Retriever','Husky','Becgie Đức','Corgi','Chihuahua']},
+{n:'Mèo',t:'nuoi',s:['Mèo ta','Anh lông ngắn','Ba Tư','Maine Coon','Xiêm','Munchkin']},
+{n:'Gà',t:'nuoi',s:['Gà ri','Gà Đông Tảo','Gà chọi','Gà ác','Gà tre','Gà Brahma']},
+{n:'Heo',t:'nuoi',s:['Heo ỉ','Heo Móng Cái','Heo Landrace','Heo Yorkshire','Heo Duroc']},
+{n:'Bò',t:'nuoi',s:['Bò vàng Việt Nam','Bò sữa Holstein Friesian','Bò Brahman','Bò Wagyu','Bò Sind']},
+{n:'Thỏ',t:'nuoi',s:['Thỏ New Zealand','Thỏ Hà Lan lùn','Thỏ tai cụp','Thỏ Angora','Thỏ California']},
+{n:'Cá cảnh',t:'nuoi',s:['Cá betta','Cá koi','Cá vàng','Cá rồng','Cá dĩa','Cá bảy màu']},
+{n:'Vẹt',t:'nuoi',s:['Vẹt cockatiel','Vẹt yến phụng','Vẹt lovebird','Vẹt xám châu Phi','Vẹt macaw']},
+{n:'Rắn',t:'hoang',s:['Rắn hổ mang chúa','Rắn hổ mang thường','Trăn gấm','Rắn lục xanh đuôi đỏ','Rắn cạp nia','Rắn sọc dưa']},
+{n:'Rùa',t:'hoang',s:['Rùa biển xanh','Đồi mồi','Rùa Hoàn Kiếm','Rùa hộp trán vàng']},
+{n:'Hổ và báo',t:'hoang',s:['Hổ Đông Dương','Hổ Bengal','Hổ Siberia','Báo hoa mai','Báo gấm','Mèo rừng']},
+{n:'Voi',t:'hoang',s:['Voi châu Á','Voi thảo nguyên châu Phi','Voi rừng châu Phi']},
+{n:'Gấu',t:'hoang',s:['Gấu chó','Gấu ngựa','Gấu trúc','Gấu Bắc Cực','Gấu nâu']},
+{n:'Linh trưởng',t:'hoang',s:['Voọc chà vá chân nâu','Voọc Cát Bà','Vượn má vàng','Khỉ đuôi dài','Cu li nhỏ','Tinh tinh']},
+{n:'Cá heo và cá voi',t:'hoang',s:['Cá heo Irrawaddy','Cá heo mũi chai','Cá voi lưng gù','Cá voi xanh','Cá voi sát thủ','Bò biển']},
+{n:'Chim hoang dã',t:'hoang',s:['Sếu đầu đỏ','Công','Cú mèo','Hồng hạc','Đại bàng']}
+];
+var flt='all',cur=null,pend=null;
+var libSel='',lookName='';
+var EMO={'Chó':'🐕','Mèo':'🐈','Gà':'🐓','Heo':'🐖','Bò':'🐄','Thỏ':'🐇','Cá cảnh':'🐠','Vẹt':'🦜','Rắn':'🐍','Rùa':'🐢','Hổ và báo':'🐅','Voi':'🐘','Gấu':'🐻','Linh trưởng':'🐒','Cá heo và cá voi':'🐬','Chim hoang dã':'🦅'};
+function nz(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+function buildLib(){
+ var box=$('chips');box.textContent='';if(window.onLib)setTimeout(window.onLib,0);
+ var q=nz($('q3').value.trim());
+ function vis(g){return flt==='all'||g.t===flt}
+ if(!cur){
+  if(!q){
+   box.appendChild(el('div','Chọn một loài để xem các giống','grp'));
+   var gr=el('div',null,'grid');
+   LIB.forEach(function(g){
+    if(!vis(g))return;
+    var t=el('button',null,'tile');
+    t.appendChild(el('span',EMO[g.n]||'🐾','em'));t.appendChild(el('b',g.n));
+    t.appendChild(el('small',g.s.length+' giống · '+(g.t==='nuoi'?'vật nuôi':'hoang dã')));
+    t.onclick=function(){cur=g;libSel='';buildLib();$('out3').textContent=''};gr.appendChild(t);
+   });
+   box.appendChild(gr);
+  }else{
+   var n=0;box.appendChild(el('div','Kết quả tìm kiếm','grp'));
+   LIB.forEach(function(g){
+    if(!vis(g))return;
+    if(nz(g.n).indexOf(q)>=0){var b=el('button',(EMO[g.n]||'🐾')+' '+g.n+' (loài)','chip sel');b.onclick=function(){cur=g;libSel='';$('q3').value='';buildLib()};box.appendChild(b);n++}
+    g.s.forEach(function(x){if(nz(x).indexOf(q)>=0){var c=el('button',x+' · '+g.n,'chip');c.onclick=function(){cur=g;$('q3').value='';look(x,g)};box.appendChild(c);n++}});
+   });
+   if(!n)box.appendChild(el('p','Không có trong danh sách. Bấm "Tra cứu tên này" để hỏi về loài khác.','msg'));
+  }
+ }else{
+  var back=el('button','← Tất cả loài','chip');
+  back.onclick=function(){cur=null;libSel='';$('q3').value='';buildLib();$('out3').textContent=''};
+  box.appendChild(back);
+  var tt=el('div',null,'dt2'),w=el('div');
+  tt.appendChild(el('span',EMO[cur.n]||'🐾','em'));
+  w.appendChild(el('b',cur.n));w.appendChild(el('small',(cur.t==='nuoi'?'Vật nuôi':'Hoang dã')+' · '+cur.s.length+' giống/loài'));
+  tt.appendChild(w);box.appendChild(tt);
+  var all=el('button','ℹ️ Thông tin chung về '+cur.n.toLowerCase(),'go');all.style.marginTop='0';all.onclick=function(){look(cur.n,cur)};box.appendChild(all);
+  box.appendChild(el('div','Các giống và loài','grp'));
+  cur.s.forEach(function(x){
+   if(q&&nz(x).indexOf(q)<0)return;
+   var b=el('button',x,'chip'+(libSel===x?' sel':''));b.onclick=function(){look(x,cur)};box.appendChild(b);
+  });
+ }
+}
+$('q3').oninput=function(){buildLib()};
+function look(n,g){pend=g;lookName=n;libSel=n;buildLib();$('go3').click();setTimeout(function(){$('out3').scrollIntoView({behavior:'smooth',block:'nearest'})},300)}
+function setFlt(f){flt=f;cur=null;['m0','m1','m2'].forEach(function(id,i){$(id).className=['all','nuoi','hoang'][i]===f?'on':''});buildLib();$('out3').textContent=''}
+$('m0').onclick=function(){setFlt('all')};$('m1').onclick=function(){setFlt('nuoi')};$('m2').onclick=function(){setFlt('hoang')};
+var SCHEMA_NUOI='Trả về DUY NHẤT một đối tượng JSON, không kèm văn bản khác, với các khóa: ten_viet (string), ten_khoa_hoc (string), nhom (string), tuoi_tho (string), giong (mảng string: các giống hoặc dòng phổ biến, ưu tiên ở Việt Nam), dac_diem (mảng string), thuc_an (string: nên cho ăn gì, tránh gì), cham_soc (mảng string), tiem_phong (mảng string: lịch tiêm phòng và tẩy giun phổ biến, nhắc hỏi bác sĩ thú y về lịch cụ thể), benh (mảng string: bệnh thường gặp kèm dấu hiệu nhận biết), thu_vi (mảng string, tối đa 3), an_toan (string: bệnh lây sang người, lưu ý khi tiếp xúc, khi nào cần gặp bác sĩ thú y). Viết bằng tiếng Việt, không bịa.';
+var WILD='Bỏ qua do_chac_chan và can_cu. Trong an_toan, nếu loài được bảo vệ ở Việt Nam, nói rõ rằng săn bắt, nuôi nhốt hay buôn bán có thể vi phạm pháp luật và nên liên hệ kiểm lâm khi gặp cá thể bị thương. ';
+$('go3').onclick=function(){
+ var g=pend;pend=null;var q=g?lookName:$('q3').value.trim();if(!q)return;
+ run($('go3'),$('out3'),async function(sample){
+  var p='Cung cấp thông tin về động vật: "'+q+'"'+(g&&q!==g.n?' (một giống hoặc loài thuộc nhóm "'+g.n+'")':'')+'. ';
+  if(g)p+=g.t==='nuoi'?SCHEMA_NUOI:WILD+SCHEMA;
+  else p+=SCHEMA_NUOI+' Nếu là loài hoang dã thì thay bằng các khóa bao_ton, moi_truong, de_nham, an_toan (lưu ý pháp luật Việt Nam nếu loài được bảo vệ) và bỏ cham_soc, tiem_phong.';
+  return await sample.json(p,{modelTier:'default',cache:false});
+ });
+};
+$('q3').onkeydown=function(e){if(e.key==='Enter')$('go3').click()};
+buildLib();
+
+var MAPQ=[['Phòng khám thú y','phòng khám thú y'],['Bệnh viện thú y 24/24','bệnh viện thú y 24/24'],['Trạm cứu hộ động vật','trung tâm cứu hộ động vật'],['Nơi nhận nuôi chó mèo','trạm cứu hộ chó mèo nhận nuôi'],['Cửa hàng thú cưng','cửa hàng thú cưng']];
+function mapLinks(){
+ var box=$('mapbtns'),c=$('city').value.trim();box.textContent='';
+ MAPQ.forEach(function(m){
+  var a=el('a',m[0],'chip');a.target='_blank';a.rel='noopener noreferrer';
+  a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m[1]+(c?' '+c:' gần tôi'));
+  box.appendChild(a);
+ });
+}
+$('city').oninput=mapLinks;mapLinks();
+
+var KIND=[['tang','Cho tặng','Bạn cần tìm nhà mới cho thú cưng hoặc vật nuôi.'],['nhan','Nhận nuôi','Bạn muốn nhận nuôi và đang tìm bé phù hợp.'],['cuuho','Cứu hộ','Báo tin thú bị thương, bị bỏ rơi hoặc cần giúp gấp. Với động vật hoang dã, hãy gọi 1800-1522 thay vì đăng tin.'],['lac','Thú lạc','Thú của bạn bị lạc? Hãy đăng ảnh rõ mặt, nơi thấy lần cuối và đặc điểm dễ nhận. Nên tìm quanh khu vực mất trong những ngày đầu, nhờ hàng xóm và bảo vệ giúp, hỏi các phòng khám thú y và trạm cứu hộ gần đó.'],['nhat','Nhặt được','Bạn nhặt được thú đi lạc? Hãy hỏi thăm xung quanh và nhờ phòng khám thú y kiểm tra microchip. Chỉ nêu bớt đặc điểm trong tin để hỏi lại, nhằm xác nhận đúng chủ.']];
+var ST={urgent:['🆘','Khẩn cấp'],vax:['💉','Đã tiêm phòng'],neut:['✂️','Đã triệt sản'],free:['🆓','Miễn phí'],care:['⚠️','Cần chăm sóc đặc biệt'],hurt:['🩹','Bị thương'],hold:['⏳','Đang giữ chỗ'],done:['🏠','Đã có nhà'],chip:['📟','Có microchip'],collar:['🏷️','Có đeo vòng cổ'],found:['✅','Đã tìm thấy']};
+var PICK=['urgent','vax','neut','free','care','hurt','chip','collar'];
+var RS=['Lừa đảo hoặc đòi tiền trước','Mua bán động vật hoang dã','Thông tin sai hoặc spam','Ngược đãi động vật','Khác'];
+var bd={db:null,uid:null,u:null,mod:false,posts:[],reps:[],rats:[],kind:'tang',pick:{},open:null,star:5,shown:{},tk:0};
+function bmsg(t){$('bmsg').textContent=t}
+function stk(par,k){var s=ST[k];if(!s)return;par.appendChild(el('span',s[0]+' '+s[1],'stk '+({urgent:'red',hurt:'red',care:'w',hold:'w'}[k]||'')))}
+function stkRaw(par,t,c){par.appendChild(el('span',t,'stk '+c))}
+function buildPick(){var b=$('f_st');b.textContent='';PICK.forEach(function(k){var x=el('button',ST[k][0]+' '+ST[k][1]);x.type='button';x.className='chip'+(bd.pick[k]?' sel':'');x.onclick=function(){bd.pick[k]=!bd.pick[k];buildPick()};b.appendChild(x)})}
+function setKind(k){
+ bd.kind=k;bd.open=null;
+ var box=$('ktabs');box.textContent='';
+ KIND.forEach(function(x){var b=el('button',x[1]);b.className=x[0]===k?'on':'';b.onclick=function(){setKind(x[0])};box.appendChild(b);if(x[0]===k)$('khint').textContent=x[2]});
+ $('f_okw').style.display=(k==='tang'||k==='nhan')?'flex':'none';$('f_lost').style.display=(k==='lac'||k==='nhat')?'block':'none';
+ chatMount('chat5','kind-'+k,KIND.filter(function(x){return x[0]===k})[0][1]);
+ renderBoard();
+}
+function repCount(id){return bd.reps.filter(function(r){return r.pid===id}).length}
+function ratStat(uid){var n=0,t=0,cm=[];bd.rats.forEach(function(r){if(r.to===uid){n++;t+=Math.min(5,Math.max(1,+r.stars||1));if(r.text)cm.push(r)}});cm.sort(function(a,b){return (b.ts||0)-(a.ts||0)});return{n:n,avg:n?t/n:0,cm:cm.slice(0,2)}}
+function togg(id,t){bd.open=bd.open&&bd.open.pid===id&&bd.open.t===t?null:{pid:id,t:t};renderBoard()}
+function repPanel(p){
+ var pn=el('div',null,'panel'),sel=document.createElement('select');
+ RS.forEach(function(r){var o=document.createElement('option');o.textContent=r;sel.appendChild(o)});
+ var go=el('button','Gửi báo cáo','go');
+ go.onclick=async function(){go.disabled=true;try{await bd.db.doc('reports/'+p.id+'_'+bd.uid).set({pid:p.id,reason:sel.value,uid:bd.uid,ts:Date.now()});bmsg('Đã gửi báo cáo, cảm ơn bạn.');bd.open=null}catch(e){bmsg('Không gửi được báo cáo.')}renderBoard()};
+ pn.appendChild(el('div','Lý do báo cáo tin này:','grp'));pn.appendChild(sel);pn.appendChild(go);return pn;
+}
+function ratePanel(p){
+ var pn=el('div',null,'panel'),mine=bd.rats.filter(function(r){return r.to===p.uid&&r.from===bd.uid})[0];
+ bd.star=mine?Math.min(5,Math.max(1,+mine.stars||5)):5;
+ var row=el('div',null,'stars'),bs=[];
+ function paint(){bs.forEach(function(b,i){b.className=i<bd.star?'on':''})}
+ for(var i=1;i<=5;i++)(function(i){var b=el('button','★');b.onclick=function(){bd.star=i;paint()};bs.push(b);row.appendChild(b)})(i);paint();
+ var inp=document.createElement('input');inp.type='text';inp.maxLength=120;inp.placeholder='Nhận xét ngắn (không bắt buộc)';inp.value=mine&&mine.text?String(mine.text):'';
+ var go=el('button','Gửi đánh giá','go');
+ go.onclick=async function(){go.disabled=true;try{await bd.db.doc('ratings/'+p.uid+'_'+bd.uid).set({to:p.uid,from:bd.uid,stars:bd.star,text:inp.value.trim().slice(0,120),ts:Date.now()});bmsg('Đã lưu đánh giá.');bd.open=null}catch(e){bmsg('Không lưu được đánh giá.')}renderBoard()};
+ pn.appendChild(el('div','Đánh giá người đăng sau khi giao dịch hoặc trao đổi:','grp'));pn.appendChild(row);pn.appendChild(inp);pn.appendChild(go);return pn;
+}
+async function renderBoard(){
+ var tk=++bd.tk,box=$('plist');
+ var ps=bd.posts.filter(function(p){return p.kind===bd.kind}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+ var ids=[];ps.forEach(function(p){if(p.uid&&ids.indexOf(p.uid)<0)ids.push(p.uid)});
+ await getNames(ids);
+ if(tk!==bd.tk)return;
+ box.textContent='';
+ if(!ps.length){box.appendChild(el('p','Chưa có tin nào trong mục này.','msg'));return}
+ ps.forEach(function(p){
+  var own=!!p.uid&&p.uid===bd.uid,rc=repCount(p.id),rs=ratStat(p.uid),good=rs.n>=3&&rs.avg>=4.5;
+  if(rc>=3&&!own&&!bd.mod&&!bd.shown[p.id]){
+   var h=el('div',null,'post');h.appendChild(el('p','Tin này đã bị ẩn vì nhận nhiều báo cáo.','msg'));
+   var v=el('button','Vẫn xem','del');v.onclick=function(){bd.shown[p.id]=1;renderBoard()};h.appendChild(v);box.appendChild(h);return;
+  }
+  var d=el('div',null,'post'),sr=el('div',null,'stks');
+  d.appendChild(el('b',String(p.species||'')));
+  (Array.isArray(p.stickers)?p.stickers:[]).forEach(function(k){stk(sr,k)});
+  if(rc>0)stkRaw(sr,'⚑ Đã có '+rc+' báo cáo','w');
+  if(good)stkRaw(sr,'🏅 Người đăng uy tín','');
+  d.appendChild(sr);
+  d.appendChild(el('small',String(p.area||'')+(p.ts?' · '+new Date(p.ts).toLocaleDateString('vi-VN'):'')));
+  if(p.loc||p.dt)d.appendChild(el('div',(p.kind==='lac'?'Mất tại: ':'Nhặt tại: ')+String(p.loc||'chưa rõ')+(p.dt?' · ngày '+new Date(p.dt+'T00:00:00').toLocaleDateString('vi-VN'):'')));
+  d.appendChild(el('p',String(p.desc||'')));
+  var nm=dname(p.uid);
+  d.appendChild(el('div','Người đăng: '+nm+(rs.n?' · ★ '+rs.avg.toFixed(1)+' ('+rs.n+' đánh giá)':' · chưa có đánh giá')));
+  rs.cm.forEach(function(r){d.appendChild(el('div','“'+String(r.text).slice(0,120)+'” (★ '+Math.min(5,Math.max(1,+r.stars||1))+')','cmt'))});
+  d.appendChild(el('div','Liên hệ: '+String(p.contact||'')));
+  var ac=el('div',null,'acts');
+  function btn(t,fn){var b=el('button',t,'del');b.onclick=fn;ac.appendChild(b)}
+  if(bd.uid&&p.uid&&!own){btn('★ Đánh giá',function(){togg(p.id,'rate')});}
+  if(bd.uid&&!own)btn('⚑ Báo cáo',function(){togg(p.id,'rep')});
+  var cur=Array.isArray(p.stickers)?p.stickers:[];
+  if(own&&bd.db)((p.kind==='lac'||p.kind==='nhat')?['found']:['hold','done']).forEach(function(k){var on=cur.indexOf(k)>=0;btn((on?'Bỏ nhãn ':'Gắn nhãn ')+ST[k][1],function(){var a=cur.filter(function(x){return x!==k});if(!on)a.push(k);bd.db.collection('posts').doc(p.id).update({stickers:a}).catch(function(){bmsg('Không cập nhật được nhãn.')})})});
+  if(bd.db&&(own||bd.mod))btn('Xóa tin',function(){bd.db.collection('posts').doc(p.id).delete().catch(function(){bmsg('Không xóa được tin này.')})});
+  if((p.kind==='lac'||p.kind==='nhat')&&(p.area||p.loc)){var a=el('a','🩺 Thú y gần khu vực','del');a.style.textDecoration='none';a.target='_blank';a.rel='noopener noreferrer';a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('phòng khám thú y '+(p.loc||'')+' '+(p.area||''));ac.appendChild(a)}
+  d.appendChild(ac);
+  if(bd.open&&bd.open.pid===p.id)d.appendChild(bd.open.t==='rep'?repPanel(p):ratePanel(p));
+  box.appendChild(d);
+ });
+}
+$('f_go').onclick=async function(){
+ if(!bd.db){bmsg('Bảng tin cần đăng nhập claude.ai để đăng tin.');return}
+ var sp=$('f_sp').value.trim(),ct=$('f_ct').value.trim();
+ if(!sp||!ct){bmsg('Hãy điền loài/giống và cách liên hệ.');return}
+ if(bd.kind==='lac'&&!$('f_loc').value.trim()){bmsg('Hãy điền nơi thấy lần cuối.');return}
+ if((bd.kind==='tang'||bd.kind==='nhan')&&!$('f_ok').checked){bmsg('Hãy xác nhận đây không phải động vật hoang dã được bảo vệ.');return}
+ $('f_go').disabled=true;bmsg('');
+ try{
+  var sk=PICK.filter(function(k){return bd.pick[k]});
+  await bd.db.collection('posts').add({kind:bd.kind,species:sp,desc:$('f_ds').value.trim(),area:$('f_ar').value.trim(),contact:ct,loc:$('f_loc').value.trim(),dt:$('f_dt').value,ts:Date.now(),uid:bd.uid,stickers:sk});
+  ['f_sp','f_ds','f_ar','f_ct','f_loc','f_dt'].forEach(function(i){$(i).value=''});$('f_ok').checked=false;bd.pick={};buildPick();
+ }catch(e){bmsg(e&&e.code==='not_granted'?'Bạn chỉ có quyền xem, chưa đăng tin được.':'Không đăng được tin, hãy thử lại.')}
+ $('f_go').disabled=false;
+};
+async function initBoard(){
+ var got=false,t=setTimeout(function(){if(!got)bmsg('Chưa kết nối được bảng tin. Bạn có thể cần đăng nhập claude.ai.')},10000);
+ try{
+  var db=await claude.use('db');
+  if(!db){clearTimeout(t);bmsg('Bảng tin cần đăng nhập claude.ai để xem và đăng tin.');return}
+  var u=await claude.use('user');
+  bd.u=u;bd.uid=u?await u.id():null;bd.mod=u?await u.canEdit():false;bd.db=db;afterInit();
+  function sub(name,key){db.collection(name).onSnapshot(function(s){bd[key]=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});if(key==='posts'){got=true;clearTimeout(t);bmsg('')}if(key==='profl'){bd.prof={};bd[key].forEach(function(x){bd.prof[x.id]=x});fillMe()}renderBoard()},function(){if(key==='posts'){clearTimeout(t);bmsg('Không đọc được bảng tin.')}})}
+  sub('posts','posts');sub('reports','reps');sub('ratings','rats');sub('profiles','profl');
+ }catch(e){clearTimeout(t);bmsg('Không kết nối được bảng tin.')}
+}
+bd.prof={};bd.pets=[];bd.nm={};bd.em='🐾';
+var chats={},chatArgs={},EM=['🐶','🐱','🐰','🐔','🐟','🦜','🐢','🐾'];
+async function getNames(ids){
+ if(!bd.u)return;
+ var need=ids.filter(function(i){return i&&!(i in bd.nm)});if(!need.length)return;
+ try{var ps=(await bd.u.profiles(need))||{};need.forEach(function(i){bd.nm[i]=(ps[i]&&ps[i].name)||''})}catch(e){}
+}
+function dname(uid){var q=bd.prof[uid]||{};return (q.emoji?q.emoji+' ':'')+(q.nick||bd.nm[uid]||'Thành viên')}
+var cw={room:null,title:'',open:false,min:false,un:null,msgs:[],last:0,unread:false};
+function roomList(){var r=[['chung','💬 Trò chuyện chung']];LIB.forEach(function(g,i){r.push(['loai-'+i,(g.t==='nuoi'?'🐾 ':'🌿 ')+g.n])});KIND.forEach(function(k){r.push(['kind-'+k[0],'🤝 '+k[1]])});return r}
+function chatMount(boxId,room,title){
+ var box=$(boxId);box.textContent='';
+ if(!room){delete chatArgs[boxId];return}
+ chatArgs[boxId]=[room,title];
+ var card=el('div',null,'card'),b=el('button','💬 Mở cửa sổ trò chuyện: '+title,'go');
+ b.style.marginTop='0';b.onclick=function(){openChat(room,title)};
+ card.appendChild(b);box.appendChild(card);
+}
+function winState(){
+ $('cw').hidden=!cw.open;$('cw').className=cw.min?'min':'';
+ $('cwfab').style.display=cw.open?'none':'flex';document.body.classList.toggle('cwo',cw.open&&!cw.min);document.body.classList.toggle('cwm',cw.open&&cw.min);
+ $('cwt').textContent=(cw.min&&cw.unread?'● ':'')+(cw.title||'Trò chuyện');
+}
+function openChat(room,title){
+ room=room||cw.room||'chung';
+ if(!title){var f=roomList().filter(function(x){return x[0]===room})[0];title=f?f[1]:'Trò chuyện'}
+ cw.room=room;cw.title=title;cw.open=true;cw.min=false;cw.unread=false;
+ $('cws').value=room;winState();chatSub();
+}
+function chatSub(){
+ if(cw.un){cw.un();cw.un=null}
+ var list=$('cwl');list.textContent='';cw.msgs=[];
+ if(!cw.room)return;
+ if(!bd.db){list.appendChild(el('p','Cần đăng nhập claude.ai để trò chuyện.','msg'));return}
+ var room=cw.room,path='chat/'+room+'/msgs';
+ async function paint(){
+  var ids=[];cw.msgs.forEach(function(m){if(m.uid&&ids.indexOf(m.uid)<0)ids.push(m.uid)});
+  await getNames(ids);if(room!==cw.room)return;
+  list.textContent='';
+  if(!cw.msgs.length)list.appendChild(el('p','Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!','msg'));
+  cw.msgs.forEach(function(m){
+   var own=!!m.uid&&m.uid===bd.uid,r=el('div',null,'msgb'+(own?' me':''));
+   r.appendChild(el('small',dname(m.uid)+' · '+new Date(m.ts||0).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})));
+   r.appendChild(el('div',String(m.text||'')));
+   if(own||bd.mod){var x=el('button','xóa','del');x.onclick=function(){bd.db.collection(path).doc(m.id).delete().catch(function(){})};r.appendChild(x)}
+   list.appendChild(r);
+  });
+  list.scrollTop=list.scrollHeight;
+ }
+ cw.un=bd.db.collection(path).orderBy('ts','desc').limit(60).onSnapshot(function(sn){
+  var n=sn.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).reverse(),lastm=n[n.length-1];
+  if(cw.min&&n.length>cw.msgs.length&&cw.msgs.length&&lastm&&lastm.uid!==bd.uid){cw.unread=true;winState()}
+  cw.msgs=n;paint();
+ },function(){list.textContent='Không đọc được tin nhắn.'});
+}
+function sendChat(){
+ var inp=$('cwin'),t=inp.value.trim();
+ if(!t||!bd.db||!cw.room||Date.now()-cw.last<2000)return;cw.last=Date.now();
+ bd.db.collection('chat/'+cw.room+'/msgs').add({uid:bd.uid,text:t.slice(0,300),ts:Date.now()}).then(function(){inp.value=''}).catch(function(e){$('cwl').appendChild(el('p',e&&e.code==='not_granted'?'Bạn chỉ có quyền xem, chưa gửi được tin.':'Không gửi được tin.','msg'))});
+}
+roomList().forEach(function(r){var o=document.createElement('option');o.value=r[0];o.textContent=r[1];$('cws').appendChild(o)});
+$('cws').onchange=function(){openChat(this.value,this.options[this.selectedIndex].textContent)};
+$('cwfab').onclick=function(){openChat()};
+$('cwh').onclick=function(){cw.min=!cw.min;if(!cw.min)cw.unread=false;winState()};
+$('cwm').onclick=function(e){e.stopPropagation();cw.min=!cw.min;if(!cw.min)cw.unread=false;winState()};
+$('cwx').onclick=function(e){e.stopPropagation();cw.open=false;winState()};
+$('cwsend').onclick=sendChat;
+$('cwin').onkeydown=function(e){if(e.key==='Enter')sendChat()};
+window.onLib=function(){chatMount('chat3',cur?'loai-'+LIB.indexOf(cur):null,cur?cur.n:'')};
+function buildEm(){var b=$('m_em');b.textContent='';EM.forEach(function(e){var x=el('button',e);x.type='button';x.className='chip'+(bd.em===e?' sel':'');x.onclick=function(){bd.em=e;buildEm()};b.appendChild(x)})}
+function fillMe(){
+ var q=bd.prof[bd.uid];
+ if(q&&!bd.meDone){bd.meDone=1;$('m_nick').value=q.nick||'';$('m_area').value=q.area||'';$('m_bio').value=q.bio||'';if(q.emoji){bd.em=q.emoji;buildEm()}}
+ $('t6').textContent=(q&&q.emoji)||'👤';
+}
+function daysTo(v){return v?Math.round((new Date(v+'T00:00:00')-new Date().setHours(0,0,0,0))/86400000):null}
+function renderPets(){
+ var box=$('petl'),sel=$('f_pet');box.textContent='';
+ while(sel.options.length>1)sel.remove(1);
+ if(!bd.pets.length)box.appendChild(el('p','Bạn chưa thêm thú nuôi nào.','msg'));
+ bd.pets.forEach(function(q,i){
+  var o=document.createElement('option');o.value=i;o.textContent=String(q.name||'Thú nuôi');sel.appendChild(o);
+  var d=el('div',null,'post'),sr=el('div',null,'stks'),n=daysTo(q.vacc);
+  d.appendChild(el('b','🐾 '+String(q.name||'')+(q.species?' · '+q.species:'')));
+  if(n!==null&&n<0)stkRaw(sr,'💉 Quá hạn tiêm '+(-n)+' ngày','red');else if(n!==null&&n<=14)stkRaw(sr,'💉 Sắp đến hạn tiêm ('+n+' ngày)','w');
+  d.appendChild(sr);
+  var inf=[q.age&&'Tuổi/ngày sinh: '+q.age,q.weight&&'Cân nặng: '+q.weight+' kg',q.vacc&&'Tiêm tiếp theo: '+new Date(q.vacc+'T00:00:00').toLocaleDateString('vi-VN')].filter(Boolean);
+  if(inf.length)d.appendChild(el('div',inf.join(' · ')));
+  if(q.health)d.appendChild(el('p',String(q.health)));
+  var ac=el('div',null,'acts'),x=el('button','Xóa','del');
+  x.onclick=function(){bd.db.collection('data/users/'+bd.uid).doc(q.id).delete().catch(function(){})};
+  var lb=el('button','🔎 Báo đi lạc','del');lb.onclick=function(){tab(5);setKind('lac');$('f_pet').value=String(i);$('f_pet').onchange()};ac.appendChild(lb);ac.appendChild(x);d.appendChild(ac);box.appendChild(d);
+ });
+}
+$('f_pet').onchange=function(){
+ var q=bd.pets[+this.value];if(!q)return;
+ $('f_sp').value=[q.species,q.age].filter(Boolean).join(', ');
+ $('f_ds').value=[q.name&&'Tên bé: '+q.name,q.weight&&q.weight+' kg'].filter(Boolean).join(' · ');
+};
+$('m_save').onclick=async function(){
+ if(!bd.db||!bd.uid){$('acc').textContent='Cần đăng nhập claude.ai để lưu hồ sơ.';return}
+ try{await bd.db.doc('profiles/'+bd.uid).set({nick:$('m_nick').value.trim().slice(0,30),emoji:bd.em,area:$('m_area').value.trim().slice(0,60),bio:$('m_bio').value.trim().slice(0,200),ts:Date.now()});$('acc').textContent='Đã lưu hồ sơ.'}
+ catch(e){$('acc').textContent='Không lưu được hồ sơ.'}
+};
+$('p_add').onclick=async function(){
+ if(!bd.db||!bd.uid){$('acc').textContent='Cần đăng nhập claude.ai để lưu thú nuôi.';return}
+ var n=$('p_n').value.trim();if(!n)return;
+ try{await bd.db.collection('data/users/'+bd.uid).doc('pet_'+Date.now()).set({name:n,species:$('p_s').value.trim(),age:$('p_b').value.trim(),weight:$('p_w').value.trim(),vacc:$('p_v').value,health:$('p_h').value.trim(),ts:Date.now()});
+  ['p_n','p_s','p_b','p_w','p_v','p_h'].forEach(function(i){$(i).value=''})}catch(e){$('acc').textContent='Không lưu được thú nuôi.'}
+};
+function afterInit(){
+ $('acc').textContent=bd.uid?'Đã đăng nhập bằng tài khoản claude.ai của bạn. Hãy đặt biệt danh để mọi người nhận ra bạn.':'Chưa nhận được danh tính người dùng. Hãy đăng nhập claude.ai.';
+ Object.keys(chatArgs).forEach(function(b){chatMount(b,chatArgs[b][0],chatArgs[b][1])});
+ if(cw.open)chatSub();
+ if(bd.uid)bd.db.collection('data/users/'+bd.uid).onSnapshot(function(sn){bd.pets=sn.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).sort(function(a,b){return (a.ts||0)-(b.ts||0)});renderPets()},function(){});
+}
+buildEm();
+buildPick();setKind('tang');initBoard();
+</script>
+</body>
+</html>
